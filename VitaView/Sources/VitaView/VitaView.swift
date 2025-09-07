@@ -11,47 +11,64 @@ struct VitaView: ViewModifier {
     }
     
     func body(content: Content) -> some View {
-        ZStack {
-            GeometryReader { geometry in
-                content
-                    .overlay {
-                        overlayColor
-                            .mask(PeelShape(
-                                dragLocation: dragLocation,
-                                dragTranslation: dragTranslation
-                            ))
-                            .gesture(
-                                DragGesture()
-                                    .onChanged {
-                                        dragLocation = $0.location
-                                        dragTranslation = $0.translation
+        content
+            .overlay {
+                GeometryReader { geometry in
+                    overlayColor
+                        .mask({PeelShape(
+                            dragLocation: dragLocation,
+                            dragTranslation: dragTranslation
+                        )})
+                        .gesture(
+                            DragGesture()
+                                .onChanged {
+                                    dragLocation = $0.location
+                                    dragTranslation = $0.translation
+                                }
+                                .onEnded { _ in
+                                    withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) {
+                                        dragLocation = .init(x: 0, y: geometry.size.height)
+                                        dragTranslation = .zero
                                     }
-                            )
-                    }
-                
-                
+                                }
+                        )
+                }
             }
-        }
     }
 }
 
 struct PeelShape: Shape {
-    let dragLocation: CGPoint
-    let dragTranslation: CGSize
+    var dragLocation: CGPoint
+    var dragTranslation: CGSize
+    
+    var animatableData: AnimatablePair<CGPoint.AnimatableData, CGSize.AnimatableData> {
+        get {
+            AnimatableData(dragLocation.animatableData, dragTranslation.animatableData)
+        }
+        set {
+            dragLocation.animatableData = newValue.first
+            dragTranslation.animatableData = newValue.second
+        }
+    }
     
     func path(in rect: CGRect) -> Path {
         var path = Path()
         
-        // Prevent drag gesture from going outside view bounds; for now this is only intended to handle the case of dragging from the bottom-left corner
-        guard dragLocation.x > 0, dragLocation.x < rect.width, dragLocation.y > 0, dragLocation.y < rect.height else {
+        guard dragTranslation != .zero else {
+            path.addRect(rect)
             return path
         }
         
+        let normalizedDragLocation = CGPoint(
+            x: dragLocation.x < 0 ? 0.1 : (dragLocation.x > rect.width ? rect.width : dragLocation.x),
+            y: dragLocation.y < 0 ? 0 : (dragLocation.y > rect.height ? rect.height - 0.1 : dragLocation.y)
+        )
+        
         let bottomLeftCorner = CGPoint(x: 0, y: rect.height) // (0.0, 300.0)
         
-        let yFromBottomLeft = rect.height - abs(dragLocation.y)
+        let yFromBottomLeft = rect.height - abs(normalizedDragLocation.y)
         
-        let w = abs(dragLocation.x)
+        let w = abs(normalizedDragLocation.x)
         let h = yFromBottomLeft
         
         let tanAngle = w / h

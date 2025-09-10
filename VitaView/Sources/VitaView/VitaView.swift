@@ -4,17 +4,17 @@ struct VitaView: ViewModifier {
     @State private var dragLocation: CGPoint = .zero
     @State private var dragTranslation: CGSize = .zero
     
-    private let overlayColor: Color
+    private let coverType: CoverType
     
-    init(overlayColor: Color = .yellow) {
-        self.overlayColor = overlayColor
+    init(coverType: CoverType) {
+        self.coverType = coverType
     }
     
     func body(content: Content) -> some View {
         content
             .overlay {
                 GeometryReader { geometry in
-                    overlayColor
+                    coverView
                         .mask({PeelShape(
                             dragLocation: dragLocation,
                             dragTranslation: dragTranslation
@@ -34,6 +34,24 @@ struct VitaView: ViewModifier {
                         )
                 }
             }
+            .clipped()
+    }
+    
+    @ViewBuilder
+    private var coverView: some View {
+        switch coverType {
+        case .color(let color):
+            color
+        case .image(let imageName, let contentMode):
+            if let contentMode {
+                Image(imageName)
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+            } else {
+                Image(imageName)
+                    .resizable()
+            }
+        }
     }
 }
 
@@ -101,8 +119,13 @@ struct PeelShape: Shape {
     }
 }
 
+public enum CoverType {
+    case color(_ color: Color)
+    case image(imageName: String, contentMode: ContentMode?)
+}
+
 extension View {
-    public func vitaView() -> some View {
-        modifier(VitaView())
+    public func vitaView(coverType: CoverType) -> some View {
+        modifier(VitaView(coverType: coverType))
     }
 }

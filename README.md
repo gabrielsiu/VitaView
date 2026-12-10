@@ -70,6 +70,7 @@ HomeScreen()
 | `backColor` | slate gray | Color of the underside |
 | `showThrough` | `0.12` | How much artwork shows through the underside |
 | `shadowOpacity` | `0.55` | Shadow strength |
+| `shininess` | `0.5` | Gloss of the highlights, from `0` (matte) to `1` (very shiny) |
 | `releaseThreshold` | `0.42` | Pull needed to remove, as a fraction of the diagonal |
 | `grabSize` | `110` | Touch target at the corner |
 | `hapticsEnabled` | `true` | Haptics on grab and removal |

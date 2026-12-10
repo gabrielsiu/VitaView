@@ -101,6 +101,7 @@ struct PeelFilmView<Film: View>: View {
                 .color(configuration.backColor),
                 .float(configuration.showThrough),
                 .float(configuration.shadowOpacity),
+                .float(configuration.shininess),
                 .float(1 - simulation.exitProgress),
             ]
         )

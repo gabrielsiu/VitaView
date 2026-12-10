@@ -34,6 +34,10 @@ public struct PeelConfiguration: Equatable, Sendable {
     /// Strength of the shadows cast by the lifted film, from 0 to 1.
     public var shadowOpacity: CGFloat
 
+    /// How glossy the film looks, from 0 (matte) to 1 (very shiny). Controls the
+    /// highlights along the curl and on the film's edge.
+    public var shininess: CGFloat
+
     /// How far the corner must be pulled, as a fraction of the film's diagonal,
     /// for the film to come off when released. A quick flick also removes it.
     public var releaseThreshold: CGFloat
@@ -53,6 +57,7 @@ public struct PeelConfiguration: Equatable, Sendable {
         backColor: Color = Color(red: 0.30, green: 0.32, blue: 0.36),
         showThrough: CGFloat = 0.12,
         shadowOpacity: CGFloat = 0.55,
+        shininess: CGFloat = 0.5,
         releaseThreshold: CGFloat = 0.42,
         grabSize: CGFloat = 110,
         hapticsEnabled: Bool = true
@@ -65,6 +70,7 @@ public struct PeelConfiguration: Equatable, Sendable {
         self.backColor = backColor
         self.showThrough = showThrough
         self.shadowOpacity = shadowOpacity
+        self.shininess = shininess
         self.releaseThreshold = releaseThreshold
         self.grabSize = grabSize
         self.hapticsEnabled = hapticsEnabled

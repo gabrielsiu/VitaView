@@ -37,6 +37,7 @@ static half4 over(half4 source, half4 destination) {
     half4 backColor,
     float showThrough,
     float shadowOpacity,
+    float shininess,       // 0 matte, 0.5 default, 1 very glossy
     float overflowOpacity  // fades the parts hanging outside the film's bounds
 ) {
     float2 p = position - inset;
@@ -46,6 +47,8 @@ static half4 over(half4 source, half4 destination) {
     float here = roundedRectDistance(p, size, cornerRadius);
     // How lifted the film is; shadows grow with it.
     float lift = saturate(r / 14.0);
+    // Strength of every highlight, relative to the default.
+    float gloss = saturate(shininess) * 2.0;
 
     half4 result = half4(0.0h);
 
@@ -72,7 +75,7 @@ static half4 over(half4 source, half4 destination) {
             if (d > 0.0) {
                 // A soft sheen as the surface turns toward the light, then
                 // shade as it turns away.
-                float sheen = 0.07 * exp(-pow((theta - 0.55) / 0.28, 2.0));
+                float sheen = 0.07 * gloss * exp(-pow((theta - 0.55) / 0.28, 2.0));
                 float shade = 1.0 - 0.45 * smoothstep(0.7, 1.5708, theta);
                 color.rgb = color.rgb * half(shade) + half(sheen * lift) * color.a;
             }
@@ -121,11 +124,11 @@ static half4 over(half4 source, half4 destination) {
             rgb *= half(mix(0.55, 1.0, smoothstep(0.0, 0.55, turn)));
             float glint = exp(-pow((theta - 2.30) / 0.22, 2.0));
             float bloom = exp(-pow((theta - 2.35) / 0.55, 2.0));
-            rgb += half((0.34 * glint + 0.10 * bloom) * lift);
+            rgb += half((0.34 * glint + 0.10 * bloom) * gloss * lift);
 
             // A thin bright rim where light catches the cut edge of the film.
             float rim = smoothstep(-1.8, -0.6, edgeDistance);
-            rgb = mix(rgb, half3(0.82h), half(rim * 0.55));
+            rgb = mix(rgb, half3(0.82h), half(saturate(rim * 0.55 * gloss)));
 
             half a = backColor.a;
             result = over(half4(saturate(rgb) * a, a) * half(alpha), result);

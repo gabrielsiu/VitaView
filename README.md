@@ -26,7 +26,19 @@ xcodebuild -downloadComponent MetalToolchain
 
 ## Installation
 
-In Xcode, choose **File ▸ Add Package Dependencies…** and add this repository.
+In Xcode, choose **File ▸ Add Package Dependencies…** and enter
+`https://github.com/gabrielsiu/VitaView`.
+
+Or add it to your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/gabrielsiu/VitaView", from: "1.0.0"),
+],
+targets: [
+    .target(name: "YourTarget", dependencies: ["VitaView"]),
+]
+```
 
 ## Usage
 
@@ -118,6 +130,10 @@ To tune the feel, the spring and flick constants are at the top of
 ```bash
 swift test
 ```
+
+## License
+
+VitaView is available under the [MIT License](LICENSE).
 
 ## Credits
 

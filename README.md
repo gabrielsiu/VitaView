@@ -8,6 +8,13 @@ PlayStation Vita lock screen.
   follows your finger.
 - Let go early and it springs back. Pull far enough, or flick, and it flies off.
 
+<p align="center">
+  <img src="Screenshots/lock-screen.png" width="24%" alt="A lock screen showing 9:41, peeled back from the top corner to reveal a home screen">
+  <img src="Screenshots/peel-and-win.png" width="24%" alt="A round foil yogurt lid peeled back to reveal a free parfait prize">
+  <img src="Screenshots/meal-kit.png" width="24%" alt="A meal planner with clear film peeled back from a tray of ingredients">
+  <img src="Screenshots/trading-cards.png" width="24%" alt="A foil trading card pack peeled back to reveal a dragon card">
+</p>
+
 ## Requirements
 
 iOS 17, macOS 14, Mac Catalyst 17 or visionOS 1. Building needs Xcode's Metal
@@ -28,23 +35,23 @@ import SwiftUI
 import VitaView
 
 struct ContentView: View {
-    @State private var isUnlocked = false
+    @State private var isPeeled = false
 
     var body: some View {
-        HomeScreen()
-            .peelableFilm(isPeeled: $isUnlocked) {
-                LockScreen()   // any SwiftUI view
+        ContentUnderneath()
+            .peelableFilm(isPeeled: $isPeeled) {
+                CoverView()   // any SwiftUI view
             }
     }
 }
 ```
 
-Set `isUnlocked = false` to lay the film back down, or `true` to peel it off in
+Set `isPeeled = false` to lay the film back down, or `true` to peel it off in
 code. If you don't need to control it:
 
 ```swift
-HomeScreen()
-    .peelableFilm(onPeel: { print("unlocked") }) {
+ContentUnderneath()
+    .peelableFilm(onPeel: { print("peeled") }) {
         Color.black
     }
 ```
@@ -53,10 +60,10 @@ HomeScreen()
 
 ```swift
 .peelableFilm(
-    isPeeled: $isUnlocked,
+    isPeeled: $isPeeled,
     configuration: PeelConfiguration(corner: .bottomTrailing, curlRadius: 40)
 ) {
-    LockScreen()
+    CoverView()
 }
 ```
 

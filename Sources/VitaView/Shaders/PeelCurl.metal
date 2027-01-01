@@ -7,10 +7,15 @@ using namespace metal;
 // the film (if any) are on top of it?
 
 // Signed distance to a rounded rectangle at the origin. Negative inside.
-static float roundedRectDistance(float2 p, float2 size, float cornerRadius) {
+// radii: top left, top right, bottom right, bottom left.
+static float roundedRectDistance(float2 p, float2 size, float4 radii) {
     float2 halfSize = size * 0.5;
-    float r = min(cornerRadius, min(halfSize.x, halfSize.y));
-    float2 q = abs(p - halfSize) - halfSize + r;
+    float2 c = p - halfSize;
+    // Pick the radius of the quadrant that p is in.
+    float2 side = c.x < 0.0 ? radii.xw : radii.yz; // (top, bottom)
+    float r = c.y < 0.0 ? side.x : side.y;
+    r = clamp(r, 0.0, min(halfSize.x, halfSize.y));
+    float2 q = abs(c) - halfSize + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
@@ -29,7 +34,7 @@ static half4 over(half4 source, half4 destination) {
     SwiftUI::Layer layer,
     float2 inset,          // film origin within the (padded) layer
     float2 size,           // film size
-    float cornerRadius,
+    float4 cornerRadii,    // top left, top right, bottom right, bottom left
     float2 foldPoint,      // a point on the fold line, in film coordinates
     float2 normal,         // unit normal of the fold line, toward the peeled side
     float radius,          // curl radius
@@ -44,7 +49,7 @@ static half4 over(half4 source, half4 destination) {
     float r = max(radius, 0.001);
     // Signed distance past the fold line, on screen.
     float d = dot(p - foldPoint, normal);
-    float here = roundedRectDistance(p, size, cornerRadius);
+    float here = roundedRectDistance(p, size, cornerRadii);
     // How lifted the film is; shadows grow with it.
     float lift = saturate(r / 14.0);
     // Strength of every highlight, relative to the default.
@@ -69,7 +74,7 @@ static half4 over(half4 source, half4 destination) {
             s = r * theta;
         }
         float2 q = p + (s - d) * normal;
-        float alpha = coverage(roundedRectDistance(q, size, cornerRadius)) * saturate(r - d + 0.5);
+        float alpha = coverage(roundedRectDistance(q, size, cornerRadii)) * saturate(r - d + 0.5);
         if (alpha > 0.0) {
             half4 color = layer.sample(q + inset);
             if (d > 0.0) {
@@ -83,7 +88,7 @@ static half4 over(half4 source, half4 destination) {
             // Shadow of the folded-back flap on the film below it. It fades out
             // up the curl, so there is no seam at the fold line.
             float2 under = p + (3.14159265 * r - 2.0 * d) * normal;
-            float outside = max(roundedRectDistance(under, size, cornerRadius), 0.0);
+            float outside = max(roundedRectDistance(under, size, cornerRadii), 0.0);
             float spread = r * 0.9 + 4.0;
             float edge = 1.0 - smoothstep(0.0, spread, outside);
             float fade = 1.0 - smoothstep(-0.25 * r, 0.85 * r, d);
@@ -104,7 +109,7 @@ static half4 over(half4 source, half4 destination) {
             s = r * theta;
         }
         float2 q = p + (s - d) * normal;
-        float edgeDistance = roundedRectDistance(q, size, cornerRadius);
+        float edgeDistance = roundedRectDistance(q, size, cornerRadii);
         float alpha = coverage(edgeDistance) * saturate(r - d + 0.5);
         if (alpha > 0.0) {
             // Brightest just past the curl, darkening toward the tip.

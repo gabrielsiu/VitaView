@@ -37,11 +37,20 @@ struct PeelFilmView<Film: View>: View {
         return .init(configuration, corner: corner)
     }
 
+    /// Radii in shader order: top left, top right, bottom right, bottom left.
+    private var shaderCornerRadii: Shader.Argument {
+        let r = configuration.cornerRadii
+        if layoutDirection == .rightToLeft {
+            return .float4(r.topTrailing, r.topLeading, r.bottomLeading, r.bottomTrailing)
+        }
+        return .float4(r.topLeading, r.topTrailing, r.bottomTrailing, r.bottomLeading)
+    }
+
     /// The simulation with this frame's size and settings applied.
     private var current: PeelSimulation {
         var copy = simulation
         copy.size = size
-        copy.parameters = parameters
+        copy.update(parameters: parameters)
         return copy
     }
 
@@ -66,6 +75,12 @@ struct PeelFilmView<Film: View>: View {
         }
         .frame(width: size.width, height: size.height)
         .onChange(of: isPeeled) { _, peeled in setPeeled(peeled) }
+        .onChange(of: parameters) { _, parameters in
+            var next = simulation
+            next.update(parameters: parameters)
+            guard next != simulation else { return }
+            simulation = next
+        }
         .onChange(of: isTouching) { _, touching in
             // `onEnded` is skipped when the system cancels a gesture.
             if !touching { finishDrag(velocity: .zero) }
@@ -93,7 +108,7 @@ struct PeelFilmView<Film: View>: View {
             arguments: [
                 .float2(margin, margin),
                 .float2(size.width, size.height),
-                .float(configuration.cornerRadius),
+                shaderCornerRadii,
                 .float2(geometry.foldPoint.x, geometry.foldPoint.y),
                 .float2(geometry.normal.dx, geometry.normal.dy),
                 .float(geometry.radius),

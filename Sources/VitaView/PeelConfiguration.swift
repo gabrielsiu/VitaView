@@ -22,8 +22,8 @@ public struct PeelConfiguration: Equatable, Sendable {
     /// film automatically use a smaller radius.
     public var curlRadius: CGFloat
 
-    /// Corner radius of the film sheet.
-    public var cornerRadius: CGFloat
+    /// Corner radius of each corner of the film sheet.
+    public var cornerRadii: RectangleCornerRadii
 
     /// Color of the film's underside.
     public var backColor: Color
@@ -48,12 +48,16 @@ public struct PeelConfiguration: Equatable, Sendable {
     /// Whether to play haptic feedback when the film is grabbed and removed.
     public var hapticsEnabled: Bool
 
+    /// - Parameters:
+    ///   - cornerRadius: Radius used for all four corners.
+    ///   - cornerRadii: Individual radii. Takes precedence over `cornerRadius`.
     public init(
         corner: PeelCorner = .topTrailing,
         hintSize: CGFloat = 52,
         animatesHint: Bool = true,
         curlRadius: CGFloat = 30,
         cornerRadius: CGFloat = 18,
+        cornerRadii: RectangleCornerRadii? = nil,
         backColor: Color = Color(red: 0.30, green: 0.32, blue: 0.36),
         showThrough: CGFloat = 0.12,
         shadowOpacity: CGFloat = 0.55,
@@ -66,7 +70,12 @@ public struct PeelConfiguration: Equatable, Sendable {
         self.hintSize = hintSize
         self.animatesHint = animatesHint
         self.curlRadius = curlRadius
-        self.cornerRadius = cornerRadius
+        self.cornerRadii = cornerRadii ?? RectangleCornerRadii(
+            topLeading: cornerRadius,
+            bottomLeading: cornerRadius,
+            bottomTrailing: cornerRadius,
+            topTrailing: cornerRadius
+        )
         self.backColor = backColor
         self.showThrough = showThrough
         self.shadowOpacity = shadowOpacity
